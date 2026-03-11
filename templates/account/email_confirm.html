@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}Confirm Email – Fitness Club{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Ensure body background is light green */
+  body {
+    background-color: #d8f3dc !important;
+  }
+
+  .verification-card {
+    max-width: 600px;
+    padding: 30px 40px;
+    border: 1px solid #a3d5a8;
+    background: #d8f3dc;
+    margin: 30px auto;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+
+  .verification-card h1 {
+    color: #2d6a4f;
+    margin-bottom: 20px;
+    font-size: 2rem;
+  }
+
+  .verification-card p {
+    font-size: 1.1rem;
+    line-height: 1.6;
+    margin-bottom: 20px;
+    color: #333;
+  }
+
+  .verification-card form {
+    margin-top: 25px;
+  }
+
+  .verification-card button[type="submit"] {
+    padding: 12px 30px;
+    background: #2d6a4f;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+
+  .verification-card button[type="submit"]:hover {
+    background: #1b4332;
+  }
+
+  .verification-card a {
+    color: #2d6a4f;
+    text-decoration: none;
+    font-weight: bold;
+  }
+
+  .verification-card a:hover {
+    text-decoration: underline;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="min-height: 100vh; background-color: #d8f3dc; padding: 20px 0;">
+<div class="verification-card">
+  <h1>Confirm your email</h1>
+
+  {% if confirmation %}
+    <p>Please confirm that <b>{{ confirmation.email_address.email }}</b> is your email address.</p>
+
+    <form method="post" action="{% url 'account_confirm_email' confirmation.key %}">
+      {% csrf_token %}
+      <button type="submit">Verify / Confirm</button>
+    </form>
+  {% else %}
+    <p>This confirmation link is invalid or has already been used.</p>
+    <a href="{% url 'account_email' %}">Manage emails</a>
+  {% endif %}
+</div>
+</div>
+{% endblock %}
