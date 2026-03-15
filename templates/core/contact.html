@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Contact Us – Fitness Club{% endblock %}
+{% block title %}Contact Us – {{ company_settings.company_name|default:"Fitness Club" }}{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -68,6 +68,7 @@
   <h1>Contact Us</h1>
   
   <div class="contact-info">
+    {% if company_info.phone %}
     <div class="contact-item">
       <h2>
         <span class="icon">📞</span>
@@ -75,7 +76,9 @@
       </h2>
       <p><a href="tel:{{ company_info.phone }}">{{ company_info.phone }}</a></p>
     </div>
+    {% endif %}
 
+    {% if company_info.email %}
     <div class="contact-item">
       <h2>
         <span class="icon">📧</span>
@@ -83,6 +86,7 @@
       </h2>
       <p><a href="mailto:{{ company_info.email }}">{{ company_info.email }}</a></p>
     </div>
+    {% endif %}
 
     {% if company_info.address %}
     <div class="contact-item">

@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 
-{% block title %}Home | Fitness Club{% endblock %}
+{% block title %}Home | {{ company_settings.company_name|default:"Fitness Club" }}{% endblock %}
 
 {% block extra_css %}
 <style>
     .hero-section {
         text-align: center;
         padding: 30px 20px;
-        background: linear-gradient(135deg, #2d6a4f 0%, #1b4332 100%);
+        background: linear-gradient(135deg, rgba(45, 106, 79, 0.9) 0%, rgba(27, 67, 50, 0.9) 100%){% if company_settings.hero_image %}, url('{{ company_settings.hero_image.url }}') center/cover no-repeat{% endif %};
         color: white;
         border-radius: 10px;
         margin: 0 auto 40px;
@@ -48,13 +48,16 @@
     }
 
     .hero-button-primary {
-        background: white;
-        color: #2d6a4f;
+        background: #2d6a4f;
+        color: #fff;
+        border: 2px solid white;
     }
 
     .hero-button-primary:hover {
         transform: translateY(-2px);
         box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        background: #1b4332;
+        color: #fff;
     }
 
     .hero-button-secondary {
@@ -190,7 +193,7 @@
         transition: transform 0.2s, box-shadow 0.2s;
         display: inline-block;
         background: #2d6a4f;
-        color: white;
+        color: #fff !important;
         border: 2px solid #2d6a4f;
     }
 
@@ -199,6 +202,7 @@
         box-shadow: 0 4px 12px rgba(0,0,0,0.2);
         background: #1b4332;
         border-color: #1b4332;
+        color: #fff !important;
     }
 
     .view-more-link {
@@ -384,17 +388,23 @@
 {% block content %}
 <!-- Hero Section -->
 <div class="hero-section">
-    <h1>My Fitness Club</h1>
+    <h1>{{ company_settings.hero_title|default:"My Fitness Club" }}</h1>
     <p class="intro-text">
-        Welcome to your journey to better health and fitness.<br>
-        Discover our premium products, expert coaching, and supportive community.
+        {{ company_settings.hero_subtitle|default:"Welcome to your journey to better health and fitness. Discover our premium products, expert coaching, and supportive community."|linebreaks }}
     </p>
+    {% if admin_settings.show_membership_functions|default:False and company_settings.hero_cta_text and company_settings.hero_cta_url %}
+    <div class="hero-buttons" style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin-top: 20px;">
+        <a href="{% url company_settings.hero_cta_url %}" class="hero-button hero-button-primary">{{ company_settings.hero_cta_text }}</a>
+    </div>
+    {% endif %}
 </div>
 
 <!-- Action Buttons Section -->
 <div class="action-buttons">
     <a href="{% url 'products:list' %}" class="action-button">Browse All Products</a>
+    {% if admin_settings.show_membership_functions|default:False %}
     <a href="{% url 'members:membership_plans' %}" class="action-button">View Membership Plans</a>
+    {% endif %}
 </div>
 
 <!-- Featured Products Section -->

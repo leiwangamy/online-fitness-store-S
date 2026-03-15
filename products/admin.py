@@ -46,6 +46,7 @@ class ProductAdmin(admin.ModelAdmin):
         "price",
         "product_type",
         "availability_display",
+        "alert_email",
         "charge_gst",
         "charge_pst",
         "is_active",
@@ -66,6 +67,7 @@ class ProductAdmin(admin.ModelAdmin):
 
     fieldsets = (
         ("Basic Info", {"fields": ("name", "description", "price", "is_active", "is_featured", "category")}),
+        ("Sales alert", {"fields": ("alert_email",), "description": "Optional email to notify when this product is sold."}),
         ("Tax & Stock", {"fields": ("quantity_in_stock", "charge_gst", "charge_pst")}),
         ("Digital Product", {
             "fields": ("is_digital", "digital_file", "digital_url"),

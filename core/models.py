@@ -264,3 +264,32 @@ class FeaturedProductsContent(models.Model):
         """Get or create the single instance of FeaturedProductsContent"""
         obj, created = cls.objects.get_or_create(pk=1)
         return obj
+
+
+class AdminSettings(models.Model):
+    """
+    Admin settings for controlling admin panel features (single-seller store).
+    Singleton pattern - only one instance should exist.
+    """
+    show_membership_functions = models.BooleanField(
+        default=False,
+        help_text="Show/hide the Membership link in the admin header"
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Admin Settings"
+        verbose_name_plural = "Admin Settings"
+
+    def __str__(self):
+        return f"Admin Settings (Updated: {self.updated_at.strftime('%Y-%m-%d %H:%M')})"
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def get_instance(cls):
+        """Get or create the single instance of AdminSettings"""
+        obj, created = cls.objects.get_or_create(pk=1)
+        return obj

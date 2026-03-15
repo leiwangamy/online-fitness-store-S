@@ -2,15 +2,13 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from .models import CompanyInfo, BlogPost
+from .models import BlogPost, CompanyInfo
 
 
 def contact_page(request):
-    """Display company contact information"""
+    """Display company contact information using CompanyInfo singleton."""
     company_info = CompanyInfo.get_instance()
-    return render(request, 'core/contact.html', {
-        'company_info': company_info
-    })
+    return render(request, 'core/contact.html', {"company_info": company_info})
 
 
 def blog_page(request):

@@ -4,11 +4,19 @@
 {% block branding %}
   <div class="admin-nav-links">
     <a href="{% url 'home:home' %}">Home</a>
+    {% if admin_settings.show_membership_functions|default:False %}
     <a href="{% url 'members:my_membership' %}">Membership</a>
+    {% endif %}
     <a href="{% url 'cart:cart_detail' %}">Cart</a>
     {% if user.is_staff %}
-    <a href="{% url 'dashboard:dashboard' %}" style="background: #2d6a4f; color: white; padding: 5px 10px; border-radius: 3px; text-decoration: none; margin-right: 5px;">📊 Analytics Dashboard</a>
-    <a href="{% url 'admin_backup_database' %}" style="background: #417690; color: white; padding: 5px 10px; border-radius: 3px; text-decoration: none;">💾 Backup Database</a>
+    <a href="{% url 'dashboard:dashboard' %}" class="admin-header-btn" style="background: #2d6a4f; color: #fff !important; padding: 5px 10px; border-radius: 3px; text-decoration: none; margin-right: 5px;">📊 Analytics Dashboard</a>
+    <a href="{% url 'admin_backup_database' %}" class="admin-header-btn" style="background: #417690; color: #fff !important; padding: 5px 10px; border-radius: 3px; text-decoration: none;">💾 Backup Database</a>
+    <form method="post" action="{% url 'admin_toggle_membership' %}" style="display: inline; margin: 0;">
+      {% csrf_token %}
+      <button type="submit" class="admin-control-btn" style="background: {% if admin_settings.show_membership_functions|default:False %}#28a745{% else %}#6c757d{% endif %}; color: #fff !important; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer; font-weight: bold; font-size: 13px;">
+        {% if admin_settings.show_membership_functions|default:False %}👁️ Hide{% else %}👁️‍🗨️ Show{% endif %} Membership
+      </button>
+    </form>
     {% endif %}
   </div>
   

@@ -60,7 +60,11 @@ except Exception:
 
 from cart.models import CartItem
 from orders.models import Order, OrderItem, PickupLocation
-from orders.services import create_downloads_and_email, send_order_confirmation_email
+from orders.services import (
+    create_downloads_and_email,
+    send_order_confirmation_email,
+    send_product_alert_emails,
+)
 from products.inventory import adjust_inventory, log_purchase
 
 
@@ -277,7 +281,8 @@ def checkout(request):
                 
                 # Send order confirmation email
                 send_order_confirmation_email(request, order)
-                
+                # Notify product alert_email addresses (if any)
+                send_product_alert_emails(request, order)
                 # Create digital downloads and send email (if there are digital products)
                 create_downloads_and_email(request, order)
                 
@@ -541,9 +546,9 @@ def checkout(request):
 
             # Send order confirmation email
             send_order_confirmation_email(request, order)
-            
+            # Notify product alert_email addresses (if any)
+            send_product_alert_emails(request, order)
             # Create DigitalDownload rows + send email (if there are digital products)
-            # (your service already uses get_or_create so it's safe)
             create_downloads_and_email(request, order, days_valid=7, max_downloads=0)
 
             _clear_cart(request)

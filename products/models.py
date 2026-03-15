@@ -155,6 +155,13 @@ class Product(models.Model):
         help_text="e.g. Studio Room A, Zoom link, park location",
     )
 
+    # Optional: email to notify when this product is sold (in addition to admin)
+    alert_email = models.EmailField(
+        blank=True,
+        null=True,
+        help_text="Optional. This address receives an email when the product is included in an order.",
+    )
+
     class Meta:
         ordering = ["-id"]
         indexes = [

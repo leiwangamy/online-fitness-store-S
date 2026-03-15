@@ -9,4 +9,5 @@ urlpatterns = [
     path('admin/backup-database/', admin_views.backup_database, name='admin_backup_database'),
     path('admin/backup-download/<str:filename>/', admin_views.download_backup, name='admin_backup_download'),
     path('admin/backup-cleanup/', admin_views.cleanup_backups, name='admin_backup_cleanup'),
+    path('admin/toggle-membership/', admin_views.toggle_membership, name='admin_toggle_membership'),
 ]

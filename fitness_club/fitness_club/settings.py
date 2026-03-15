@@ -116,6 +116,7 @@ INSTALLED_APPS = [
     "members",
     "accounts",
     "core",
+    "company_settings",  # Company branding, logo, hero section, contact
     "profiles.apps.ProfilesConfig",
     "dashboard",
 
@@ -162,6 +163,8 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "members.context_processors.membership_context",
                 "cart.context_processors.cart_context",
+                "core.context_processors.admin_settings",
+                "company_settings.context_processors.company_settings",
             ],
         },
     },
@@ -190,11 +193,11 @@ else:
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
-            "NAME": os.environ.get("POSTGRES_DB", "fitness_club_db"),
-            "USER": os.environ.get("POSTGRES_USER", "fitness_user"),
-            "PASSWORD": os.environ.get("POSTGRES_PASSWORD", "Fitness123!"),
+            "NAME": os.environ.get("DB_NAME", os.environ.get("POSTGRES_DB", "fitness_store_s_db")),
+            "USER": os.environ.get("DB_USER", os.environ.get("POSTGRES_USER", "fitness_store_s_user")),
+            "PASSWORD": os.environ.get("DB_PASSWORD", os.environ.get("POSTGRES_PASSWORD", "NewStrongPassword456!")),
             "HOST": db_host,
-            "PORT": os.environ.get("POSTGRES_PORT", "5432"),
+            "PORT": os.environ.get("DB_PORT", os.environ.get("POSTGRES_PORT", "5432")),
         }
     }
 
@@ -295,8 +298,11 @@ STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"  # For production (collectstatic)
 
-# WhiteNoise configuration for serving static files
-STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+# WhiteNoise: use simple storage in DEBUG (faster admin); use manifest in production
+if DEBUG:
+    STATICFILES_STORAGE = "django.contrib.staticfiles.storage.StaticFilesStorage"
+else:
+    STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"

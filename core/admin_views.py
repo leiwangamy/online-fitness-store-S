@@ -1,5 +1,5 @@
 """
-Admin views for database backup functionality
+Admin views for database backup functionality and admin panel toggles.
 """
 import os
 import subprocess
@@ -9,9 +9,27 @@ from pathlib import Path
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.http import HttpResponse, HttpResponseRedirect
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.conf import settings
 from django.urls import reverse
+from django.views.decorators.http import require_http_methods
+
+from .models import AdminSettings
+
+
+@staff_member_required
+@require_http_methods(["POST"])
+def toggle_membership(request):
+    """Toggle membership link visibility in the admin header."""
+    try:
+        admin_settings_obj = AdminSettings.get_instance()
+        admin_settings_obj.show_membership_functions = not admin_settings_obj.show_membership_functions
+        admin_settings_obj.save()
+        status = "shown" if admin_settings_obj.show_membership_functions else "hidden"
+        messages.success(request, f"Membership link in admin is now {status}.")
+    except Exception as e:
+        messages.error(request, f"Error toggling membership visibility: {str(e)}")
+    return redirect("admin:index")
 
 # Import boto3 for S3 support (required for backup functionality)
 try:

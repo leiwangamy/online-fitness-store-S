@@ -1,3 +1,4 @@
+import logging
 from datetime import timedelta
 from urllib.parse import quote
 
@@ -7,6 +8,8 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .models import DigitalDownload
+
+logger = logging.getLogger(__name__)
 
 
 def send_order_confirmation_email(request, order):
@@ -51,9 +54,6 @@ def send_order_confirmation_email(request, order):
             fail_silently=False,
         )
     except Exception as e:
-        # Log error but don't fail the order creation
-        import logging
-        logger = logging.getLogger(__name__)
         logger.error(f"Failed to send order confirmation email for order #{order.id}: {e}")
 
 
@@ -133,7 +133,69 @@ def create_downloads_and_email(request, order, days_valid=7, max_downloads=0):
             fail_silently=False,
         )
     except Exception as e:
-        # Log error but don't fail the order creation
-        import logging
-        logger = logging.getLogger(__name__)
         logger.error(f"Failed to send digital download email for order #{order.id}: {e}")
+
+
+def send_product_alert_emails(request, order):
+    """
+    For each product in the order that has alert_email set, send a notification
+    to that address. One email per unique alert_email, listing the order and
+    the product line(s) they are responsible for. Admin continues to see
+    orders in Django admin; this adds per-product contact notifications.
+    """
+    items_manager = getattr(order, "items", None)
+    items = (items_manager.all() if items_manager is not None else order.orderitem_set.all()).select_related(
+        "product"
+    )
+
+    # email -> list of (product_name, quantity, price_at_purchase)
+    by_email = {}
+    for item in items:
+        product = item.product
+        email = getattr(product, "alert_email", None)
+        if not email or not email.strip():
+            continue
+        email = email.strip().lower()
+        if email not in by_email:
+            by_email[email] = []
+        price = item.price if item.price is not None else product.price
+        by_email[email].append((product.name, item.quantity, price))
+
+    if not by_email:
+        return
+
+    order_url = None
+    try:
+        admin_path = reverse("admin:orders_order_change", args=[order.id])
+        order_url = request.build_absolute_uri(admin_path)
+    except Exception:
+        pass
+
+    for to_email, lines in by_email.items():
+        line_parts = [
+            f"  - {name}: qty {qty} @ ${price} (subtotal ${float(price or 0) * qty:.2f})"
+            for name, qty, price in lines
+        ]
+        message = (
+            f"A new order has been placed that includes your product(s).\n\n"
+            f"Order #{order.id}\n"
+            f"Order total: ${order.total}\n\n"
+            f"Your product(s) in this order:\n"
+            + "\n".join(line_parts)
+            + "\n\n"
+        )
+        if order_url:
+            message += f"View order in admin: {order_url}\n\n"
+        message += "This is an automated notification from the store."
+
+        subject = f"Order #{order.id} – Your product(s) sold"
+        try:
+            send_mail(
+                subject,
+                message,
+                getattr(settings, "DEFAULT_FROM_EMAIL", "noreply@example.com"),
+                [to_email],
+                fail_silently=False,
+            )
+        except Exception as e:
+            logger.error(f"Failed to send product alert email to {to_email} for order #{order.id}: {e}")

@@ -36,9 +36,23 @@ body {
   padding: 8px 12px !important;
 }
 
+/* Keep button-style links and buttons in admin header readable with white text */
+#header .admin-nav-links a.admin-header-btn,
+#header .admin-nav-links a.admin-header-btn:hover,
+#header .admin-nav-links .admin-control-btn,
+#header .admin-nav-links .admin-control-btn:hover {
+  color: #fff !important;
+}
+
 #header .admin-nav-links a:hover {
   text-decoration: underline !important;
   color: #0052a3 !important;
+}
+
+/* Ensure button-style links keep white text on hover (override the generic a:hover above) */
+#header .admin-nav-links a.admin-header-btn:hover {
+  color: #fff !important;
+  text-decoration: none !important;
 }
 
 /* Make our injected header act like a nav bar */
