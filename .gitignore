@@ -11,8 +11,10 @@ venv/
 # --- Django ---
 db.sqlite3
 db.sqlite3-journal
+*.sqlite3
 *.log
 local_settings.py
+*.pot
 
 # --- Media files (user uploads) ---
 media/
@@ -37,12 +39,19 @@ build/
 backups/
 *.backup
 
-# --- Environment variables ---
+# --- Environment variables (never commit secrets) ---
 .env
+.env.local
+.env.*.local
 ec2.env
-# Allow .env.example files to be committed (templates)
+# Allow example/template files to be committed
 !.env.example
 !ec2.env.example
+
+# --- Test / coverage ---
+.coverage
+htmlcov/
+.pytest_cache/
 
 # --- Temporary files ---
 error.txt
